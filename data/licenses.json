@@ -1,0 +1,24 @@
+{
+  "licenses": [
+    {
+      "key": "LIC-1E413F311604BAF6-D797D72D83BDCF42",
+      "userId": "testuser001",
+      "email": "test@example.com",
+      "level": "premium",
+      "createdAt": 1773720455586,
+      "expiresAt": 1776312455586,
+      "maxDevices": 3,
+      "features": [
+        "basic_install",
+        "basic_docs",
+        "premium_support",
+        "skill_market",
+        "token_discount"
+      ],
+      "devices": [],
+      "status": "active",
+      "activatedAt": null
+    }
+  ],
+  "revoked": []
+}

@@ -1,0 +1,41 @@
+{
+  "name": "openclaw-client",
+  "version": "1.0.0",
+  "description": "OpenClaw AI 私人助理 - 桌面客户端",
+  "main": "client/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac",
+    "build:linux": "electron-builder --linux"
+  },
+  "author": "OpenClaw Team",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId": "ai.openclaw.client",
+    "productName": "OpenClaw AI 私人助理",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "client/**/*"
+    ],
+    "win": {
+      "target": ["nsis"],
+      "icon": "client/icon.ico"
+    },
+    "mac": {
+      "target": ["dmg"],
+      "icon": "client/icon.icns"
+    },
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "icon": "client/icon.png"
+    }
+  }
+}

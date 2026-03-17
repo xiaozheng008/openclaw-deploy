@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenClaw 一键部署助手</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 800px;
+            max-width: 95%;
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 28px; margin-bottom: 8px; }
+        .header p { opacity: 0.9; font-size: 14px; }
+        .steps { display: flex; padding: 20px 30px; background: #f8f9fa; border-bottom: 1px solid #e9ecef; }
+        .step { flex: 1; text-align: center; padding: 10px; position: relative; }
+        .step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 2px;
+            background: #dee2e6;
+        }
+        .step-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #dee2e6;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .step.active .step-number { background: #667eea; }
+        .step.completed .step-number { background: #28a745; }
+        .step-label { font-size: 13px; color: #666; }
+        .content { padding: 30px; min-height: 400px; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #333; }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102,126,234,0.4); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .btn-secondary { background: #6c757d; }
+        .btn-success { background: linear-gradient(135deg, #28a745 0%, #20c997 100%); }
+        .buttons { display: flex; justify-content: space-between; margin-top: 30px; }
+        .system-check { background: #f8f9fa; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+        .check-item { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid #e9ecef; }
+        .check-item:last-child { border-bottom: none; }
+        .check-icon { width: 24px; height: 24px; margin-right: 12px; }
+        .check-icon.ok { color: #28a745; }
+        .check-icon.error { color: #dc3545; }
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .log-output {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 12px;
+            height: 300px;
+            overflow-y: auto;
+            line-height: 1.5;
+        }
+        .log-output .info { color: #667eea; }
+        .log-output .success { color: #28a745; }
+        .log-output .error { color: #dc3545; }
+        .provider-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px; }
+        .provider-card {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .provider-card:hover { border-color: #667eea; transform: translateY(-2px); }
+        .provider-card.selected { border-color: #667eea; background: #f0f3ff; }
+        .provider-card img { width: 48px; height: 48px; margin-bottom: 10px; }
+        .provider-card h3 { font-size: 14px; color: #333; margin-bottom: 5px; }
+        .provider-card p { font-size: 12px; color: #666; }
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 40px;
+        }
+        .success-message { text-align: center; margin-bottom: 30px; }
+        .success-message h2 { color: #333; margin-bottom: 10px; }
+        .success-message p { color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 OpenClaw 一键部署助手</h1>
+            <p>让 AI 触手可及 - 3 分钟完成部署</p>
+        </div>
+
+        <div class="steps">
+            <div class="step active" id="step1">
+                <div class="step-number">1</div>
+                <div class="step-label">环境检测</div>
+            </div>
+            <div class="step" id="step2">
+                <div class="step-number">2</div>
+                <div class="step-label">选择模型</div>
+            </div>
+            <div class="step" id="step3">
+                <div class="step-number">3</div>
+                <div class="step-label">开始安装</div>
+            </div>
+            <div class="step" id="step4">
+                <div class="step-number">4</div>
+                <div class="step-label">完成</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- 页面 1: 环境检测 -->
+            <div class="page active" id="page1">
+                <h2 style="margin-bottom: 20px;">🔍 环境检测</h2>
+                <div class="system-check" id="systemCheck">
+                    <div style="text-align: center; padding: 40px;">
+                        <div style="font-size: 40px; margin-bottom: 20px;">⏳</div>
+                        <p>正在检测系统环境...</p>
+                    </div>
+                </div>
+                <div class="buttons">
+                    <button class="btn btn-secondary" disabled>上一步</button>
+                    <button class="btn" id="btnNext1" disabled>下一步</button>
+                </div>
+            </div>
+
+            <!-- 页面 2: 选择模型 -->
+            <div class="page" id="page2">
+                <h2 style="margin-bottom: 20px;">🤖 选择大模型提供商</h2>
+                <div class="provider-grid" id="providerGrid">
+                    <div class="provider-card" data-provider="dashscope" onclick="selectProvider('dashscope')">
+                        <div style="font-size: 48px; margin-bottom: 10px;">🌙</div>
+                        <h3>通义千问</h3>
+                        <p>阿里云 DashScope</p>
+                    </div>
+                    <div class="provider-card" data-provider="openai" onclick="selectProvider('openai')">
+                        <div style="font-size: 48px; margin-bottom: 10px;">🤖</div>
+                        <h3>OpenAI</h3>
+                        <p>GPT-4 / GPT-3.5</p>
+                    </div>
+                    <div class="provider-card" data-provider="zhipu" onclick="selectProvider('zhipu')">
+                        <div style="font-size: 48px; margin-bottom: 10px;">🧠</div>
+                        <h3>智谱 AI</h3>
+                        <p>GLM-4 / GLM-3</p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>API Key</label>
+                    <input type="password" id="apiKey" placeholder="请输入您的 API Key">
+                    <small style="color: #666; display: block; margin-top: 5px;">
+                        💡 还没有 API Key？<a href="#" style="color: #667eea;">立即获取</a>
+                    </small>
+                </div>
+                <div class="form-group">
+                    <label>安装目录</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="installDir" value="C:\OpenClaw" readonly>
+                        <button class="btn btn-secondary" onclick="selectDirectory()">选择</button>
+                    </div>
+                </div>
+                <div class="buttons">
+                    <button class="btn btn-secondary" onclick="goToPage(1)">上一步</button>
+                    <button class="btn" id="btnNext2" disabled onclick="goToPage(3)">下一步</button>
+                </div>
+            </div>
+
+            <!-- 页面 3: 安装进度 -->
+            <div class="page" id="page3">
+                <h2 style="margin-bottom: 20px;">📦 正在安装</h2>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="log-output" id="logOutput">
+                    <div class="info">准备安装...</div>
+                </div>
+                <div class="buttons">
+                    <button class="btn btn-secondary" disabled>上一步</button>
+                    <button class="btn btn-success" id="btnInstall" onclick="startInstall()">开始安装</button>
+                </div>
+            </div>
+
+            <!-- 页面 4: 完成 -->
+            <div class="page" id="page4">
+                <div class="success-icon">✓</div>
+                <div class="success-message">
+                    <h2>🎉 安装完成！</h2>
+                    <p>OpenClaw 已成功安装到您的系统</p>
+                </div>
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <p style="color: #666; margin-bottom: 10px;">管理后台地址：</p>
+                    <p style="font-size: 18px; color: #667eea; font-weight: bold;">http://localhost:3001/admin</p>
+                </div>
+                <div class="buttons">
+                    <button class="btn btn-secondary" onclick="openLog()">查看日志</button>
+                    <button class="btn btn-success" onclick="openAdmin()">打开管理后台</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedProvider = '';
+        let installData = {};
+
+        // 页面加载时检测系统
+        window.addEventListener('DOMContentLoaded', async () => {
+            await detectSystem();
+        });
+
+        // 检测系统环境
+        async function detectSystem() {
+            const result = await window.electronAPI.detectSystem();
+            
+            const checks = [
+                { name: '操作系统', value: getPlatformName(result.platform), ok: true },
+                { name: 'Node.js', value: result.nodeVersion || '未安装', ok: result.requirements.node },
+                { name: 'npm', value: result.npmVersion || '未安装', ok: result.requirements.npm },
+                { name: 'git', value: result.gitVersion || '未安装', ok: result.requirements.git },
+                { name: '内存', value: result.totalMemory, ok: result.requirements.memory },
+                { name: '磁盘空间', value: result.freeDisk, ok: result.requirements.disk }
+            ];
+
+            let html = '';
+            let allOk = true;
+            
+            checks.forEach(check => {
+                const icon = check.ok ? '✓' : '✗';
+                const className = check.ok ? 'ok' : 'error';
+                allOk = allOk && check.ok;
+                
+                html += `
+                    <div class="check-item">
+                        <span class="check-icon ${className}">${icon}</span>
+                        <span style="flex: 1;">${check.name}</span>
+                        <span style="color: #666;">${check.value}</span>
+                    </div>
+                `;
+            });
+
+            document.getElementById('systemCheck').innerHTML = html;
+            document.getElementById('btnNext1').disabled = !allOk;
+            
+            if (allOk) {
+                addLog('success', '✓ 环境检测通过');
+            } else {
+                addLog('error', '✗ 环境检测未通过，请先安装缺失的组件');
+            }
+        }
+
+        // 获取平台名称
+        function getPlatformName(platform) {
+            const names = {
+                win32: 'Windows',
+                darwin: 'macOS',
+                linux: 'Linux'
+            };
+            return names[platform] || platform;
+        }
+
+        // 选择服务商
+        function selectProvider(provider) {
+            selectedProvider = provider;
+            document.querySelectorAll('.provider-card').forEach(card => {
+                card.classList.toggle('selected', card.dataset.provider === provider);
+            });
+            validatePage2();
+        }
+
+        // 选择目录
+        async function selectDirectory() {
+            const result = await window.electronAPI.selectDirectory();
+            if (result.success) {
+                document.getElementById('installDir').value = result.path;
+            }
+        }
+
+        // 验证页面 2
+        function validatePage2() {
+            const apiKey = document.getElementById('apiKey').value;
+            const installDir = document.getElementById('installDir').value;
+            document.getElementById('btnNext2').disabled = !selectedProvider || !apiKey || !installDir;
+        }
+
+        // 监听 API Key 输入
+        document.getElementById('apiKey').addEventListener('input', validatePage2);
+
+        // 切换页面
+        function goToPage(pageNum) {
+            document.querySelectorAll('.page').forEach((page, i) => {
+                page.classList.toggle('active', i + 1 === pageNum);
+            });
+            document.querySelectorAll('.step').forEach((step, i) => {
+                step.classList.toggle('active', i + 1 === pageNum);
+                step.classList.toggle('completed', i + 1 < pageNum);
+            });
+        }
+
+        // 开始安装
+        async function startInstall() {
+            const btn = document.getElementById('btnInstall');
+            btn.disabled = true;
+            btn.textContent = '安装中...';
+
+            installData = {
+                installDir: document.getElementById('installDir').value,
+                modelProvider: selectedProvider,
+                apiKey: document.getElementById('apiKey').value
+            };
+
+            // 监听安装输出
+            window.electronAPI.onInstallOutput((data) => {
+                addLog(data.type, data.data);
+                updateProgress(data.data);
+            });
+
+            try {
+                const result = await window.electronAPI.startInstall(installData);
+                
+                if (result.success) {
+                    addLog('success', '✓ 安装完成！');
+                    setTimeout(() => goToPage(4), 1000);
+                }
+            } catch (error) {
+                addLog('error', `✗ 安装失败：${error.message}`);
+                btn.disabled = false;
+                btn.textContent = '重试';
+            }
+        }
+
+        // 添加日志
+        function addLog(type, text) {
+            const logOutput = document.getElementById('logOutput');
+            const lines = text.split('\n').filter(l => l.trim());
+            
+            lines.forEach(line => {
+                const div = document.createElement('div');
+                div.className = type;
+                div.textContent = `[${new Date().toLocaleTimeString()}] ${line}`;
+                logOutput.appendChild(div);
+            });
+            
+            logOutput.scrollTop = logOutput.scrollHeight;
+        }
+
+        // 更新进度
+        function updateProgress(text) {
+            const progress = document.getElementById('progressFill');
+            if (text.includes('下载')) progress.style.width = '25%';
+            if (text.includes('安装依赖')) progress.style.width = '50%';
+            if (text.includes('配置')) progress.style.width = '75%';
+            if (text.includes('完成')) progress.style.width = '100%';
+        }
+
+        // 打开日志
+        async function openLog() {
+            await window.electronAPI.openLog();
+        }
+
+        // 打开管理后台
+        async function openAdmin() {
+            await window.electronAPI.openAdmin(3001);
+        }
+    </script>
+</body>
+</html>

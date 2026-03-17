@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenClaw 管理后台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; }
+        .header h1 { font-size: 24px; margin-bottom: 5px; }
+        .header p { opacity: 0.8; font-size: 14px; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .stat-card h3 { font-size: 14px; color: #666; margin-bottom: 10px; }
+        .stat-card .value { font-size: 32px; font-weight: bold; color: #333; }
+        .stat-card .trend { font-size: 12px; color: #28a745; margin-top: 5px; }
+        .section { background: white; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .section h2 { font-size: 18px; margin-bottom: 15px; color: #333; border-bottom: 2px solid #667eea; padding-bottom: 10px; }
+        .btn { display: inline-block; padding: 8px 16px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; text-decoration: none; }
+        .btn:hover { background: #5568d3; }
+        .btn-success { background: #28a745; }
+        .btn-warning { background: #ffc107; color: #333; }
+        .btn-danger { background: #dc3545; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; font-weight: 600; color: #333; }
+        tr:hover { background: #f8f9fa; }
+        .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+        .badge-danger { background: #f8d7da; color: #721c24; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; color: #333; }
+        .form-group input, .form-group select { width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; }
+        .loading { text-align: center; padding: 40px; color: #666; }
+        .error { background: #f8d7da; color: #721c24; padding: 15px; border-radius: 4px; margin-bottom: 20px; }
+        .tabs { display: flex; border-bottom: 2px solid #ddd; margin-bottom: 20px; }
+        .tab { padding: 10px 20px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+        .tab.active { border-bottom-color: #667eea; color: #667eea; font-weight: 600; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚀 OpenClaw 管理后台</h1>
+        <p>一键部署助手 - 商业化版本</p>
+    </div>
+
+    <div class="container">
+        <!-- 标签页 -->
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('dashboard')">📊 仪表板</div>
+            <div class="tab" onclick="switchTab('licenses')">🔑 License 管理</div>
+            <div class="tab" onclick="switchTab('orders')">💰 订单管理</div>
+            <div class="tab" onclick="switchTab('generate')">✨ 生成 License</div>
+        </div>
+
+        <!-- 仪表板 -->
+        <div id="dashboard" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>总用户数</h3>
+                    <div class="value" id="totalUsers">-</div>
+                    <div class="trend" id="usersTrend">-</div>
+                </div>
+                <div class="stat-card">
+                    <h3>活跃 License</h3>
+                    <div class="value" id="activeLicenses">-</div>
+                    <div class="trend" id="licensesTrend">-</div>
+                </div>
+                <div class="stat-card">
+                    <h3>今日收入</h3>
+                    <div class="value" id="todayRevenue">¥0</div>
+                    <div class="trend" id="revenueTrend">-</div>
+                </div>
+                <div class="stat-card">
+                    <h3>总收入</h3>
+                    <div class="value" id="totalRevenue">¥0</div>
+                    <div class="trend" id="totalRevenueTrend">-</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📈 系统状态</h2>
+                <div id="systemStatus">
+                    <div class="loading">正在加载...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- License 管理 -->
+        <div id="licenses" class="tab-content">
+            <div class="section">
+                <h2>🔑 License 列表</h2>
+                <div id="licensesList">
+                    <div class="loading">正在加载...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 订单管理 -->
+        <div id="orders" class="tab-content">
+            <div class="section">
+                <h2>💰 订单列表</h2>
+                <div id="ordersList">
+                    <div class="loading">正在加载...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 生成 License -->
+        <div id="generate" class="tab-content">
+            <div class="section">
+                <h2>✨ 生成 License</h2>
+                <form id="generateForm">
+                    <div class="form-group">
+                        <label>用户 ID</label>
+                        <input type="text" id="userId" required placeholder="user123">
+                    </div>
+                    <div class="form-group">
+                        <label>邮箱</label>
+                        <input type="email" id="email" required placeholder="user@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>会员等级</label>
+                        <select id="level">
+                            <option value="basic">基础版 (¥9/月)</option>
+                            <option value="premium" selected>高级版 (¥29/月)</option>
+                            <option value="enterprise">企业版 (¥99/月)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>有效期 (天)</label>
+                        <input type="number" id="duration" value="30" min="1" max="365">
+                    </div>
+                    <div class="form-group">
+                        <label>最大设备数</label>
+                        <input type="number" id="maxDevices" value="3" min="1" max="10">
+                    </div>
+                    <button type="submit" class="btn btn-success">生成 License</button>
+                </form>
+                <div id="generateResult" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/admin';
+        let authToken = '';
+
+        // 切换标签页
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelector(`.tab[onclick="switchTab('${tabId}')"]`).classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+            
+            // 加载对应数据
+            if (tabId === 'dashboard') loadDashboard();
+            if (tabId === 'licenses') loadLicenses();
+            if (tabId === 'orders') loadOrders();
+        }
+
+        // 加载仪表板
+        async function loadDashboard() {
+            try {
+                const res = await fetch(`${API_BASE}/dashboard`);
+                const data = await res.json();
+                
+                if (data.success) {
+                    const d = data.dashboard;
+                    document.getElementById('totalUsers').textContent = d.totalUsers;
+                    document.getElementById('activeLicenses').textContent = d.licenses.active;
+                    document.getElementById('todayRevenue').textContent = `¥${d.payments.todayRevenue}`;
+                    document.getElementById('totalRevenue').textContent = `¥${d.payments.totalRevenue}`;
+                    
+                    document.getElementById('systemStatus').innerHTML = `
+                        <p>✅ 服务运行正常</p>
+                        <p>License 总数：${d.licenses.total}</p>
+                        <p>订单总数：${d.payments.total}</p>
+                        <p>更新时间：${new Date().toLocaleString()}</p>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('systemStatus').innerHTML = `<div class="error">加载失败：${error.message}</div>`;
+            }
+        }
+
+        // 加载 License 列表
+        async function loadLicenses() {
+            try {
+                const res = await fetch(`${API_BASE}/licenses`);
+                const data = await res.json();
+                
+                if (data.success) {
+                    let html = `<table>
+                        <thead>
+                            <tr>
+                                <th>License Key</th>
+                                <th>用户</th>
+                                <th>等级</th>
+                                <th>状态</th>
+                                <th>过期时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+                    
+                    data.list.forEach(l => {
+                        const statusClass = l.status === 'active' ? 'badge-success' : l.status === 'revoked' ? 'badge-danger' : 'badge-warning';
+                        const expiresDays = Math.floor((l.expiresAt - Date.now()) / (24 * 60 * 60 * 1000));
+                        
+                        html += `<tr>
+                            <td><code>${l.key}</code></td>
+                            <td>${l.userId}</td>
+                            <td>${l.level}</td>
+                            <td><span class="badge ${statusClass}">${l.status}</span></td>
+                            <td>${expiresDays}天</td>
+                            <td>
+                                <button class="btn" onclick="renewLicense('${l.key}')">续期</button>
+                                <button class="btn btn-danger" onclick="revokeLicense('${l.key}')">撤销</button>
+                            </td>
+                        </tr>`;
+                    });
+                    
+                    html += '</tbody></table>';
+                    document.getElementById('licensesList').innerHTML = html;
+                }
+            } catch (error) {
+                document.getElementById('licensesList').innerHTML = `<div class="error">加载失败：${error.message}</div>`;
+            }
+        }
+
+        // 生成 License
+        document.getElementById('generateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                userId: document.getElementById('userId').value,
+                email: document.getElementById('email').value,
+                level: document.getElementById('level').value,
+                duration: parseInt(document.getElementById('duration').value),
+                maxDevices: parseInt(document.getElementById('maxDevices').value)
+            };
+            
+            try {
+                const res = await fetch(`${API_BASE}/license/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                
+                if (result.success) {
+                    document.getElementById('generateResult').innerHTML = `
+                        <div style="background: #d4edda; padding: 15px; border-radius: 4px;">
+                            <h3>✅ License 生成成功!</h3>
+                            <p><strong>License Key:</strong> <code>${result.license.key}</code></p>
+                            <p><strong>等级:</strong> ${result.license.level}</p>
+                            <p><strong>有效期:</strong> ${result.license.expiresDays}天</p>
+                            <p><strong>最大设备数:</strong> ${result.license.maxDevices}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('generateResult').innerHTML = `<div class="error">生成失败：${error.message}</div>`;
+            }
+        });
+
+        // 初始化
+        loadDashboard();
+    </script>
+</body>
+</html>

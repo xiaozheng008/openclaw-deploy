@@ -1,0 +1,69 @@
+{
+  "models": {
+    "default": "dashscope-coding/qwen3.5-plus",
+    "dashscope": {
+      "apiKey": "sk-test-key-for-validation",
+      "models": ["qwen3.5-plus", "qwen-max"]
+    }
+  },
+  "channels": {
+    "qqbot": {
+      "enabled": true,
+      "token": "test-qq-token"
+    },
+    "feishu": {
+      "enabled": false,
+      "appId": "",
+      "appSecret": ""
+    },
+    "dingtalk": {
+      "enabled": false,
+      "webhookUrl": ""
+    },
+    "wecom": {
+      "enabled": false,
+      "corpId": "",
+      "corpSecret": ""
+    },
+    "telegram": {
+      "enabled": false,
+      "token": ""
+    },
+    "whatsapp": {
+      "enabled": false,
+      "token": "",
+      "phoneNumberId": ""
+    }
+  },
+  "security": {
+    "allowlist": ["918D26EDCF3EC47E923BB62034BE51D7"],
+    "execPolicy": "allowlist"
+  },
+  "membership": {
+    "enabled": false,
+    "licenseKey": "",
+    "apiEndpoint": "https://api.openclaw.ai/verify"
+  },
+  "tokenMetering": {
+    "enabled": true,
+    "prices": {
+      "dashscope/qwen3.5-plus": 0.004,
+      "dashscope/qwen-max": 0.02
+    }
+  },
+  "backup": {
+    "enabled": true,
+    "interval": "daily",
+    "keepDays": 30
+  },
+  "logging": {
+    "level": "info",
+    "maxSize": "10MB",
+    "maxFiles": 10
+  },
+  "server": {
+    "port": 8082,
+    "host": "0.0.0.0",
+    "cors": true
+  }
+}

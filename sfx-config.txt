@@ -1,0 +1,20 @@
+;7-Zip SFX 配置文件
+;创建真正的单个 exe 文件
+
+;!@Install@!UTF-8!
+RunProgram="Start-OpenClaw.bat"
+;!@InstallEnd@!
+
+[Settings]
+Title=OpenClaw 一键部署助手
+ExtractPathText=选择解压目录：
+Progress=no
+Silent=1
+Overwrite=2
+ExtractPathText=OpenClaw
+GUIMode=2
+Icon=icon.ico
+
+[Options]
+ExtractPath=OpenClaw\
+RunProgram=Start-OpenClaw.bat
