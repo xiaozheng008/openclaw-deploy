@@ -20,11 +20,11 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Build Windows EXe
+      - name: Build Windows EXE
         run: .\build-exe.bat
 
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
         with:
           name: OpenClaw-Setup
-          path: ./dist/
+          path: ./
